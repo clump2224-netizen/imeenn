@@ -1,0 +1,808 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RANDOM LIFE</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 25px 15px;
+  background: #f8f7fc;
+  color: #29243a;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 700px;
+  margin: auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 35px;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: bold;
+  color: #8064ce;
+}
+
+.beta {
+  background: #eee8ff;
+  color: #8064ce;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.intro {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.intro h1 {
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.intro p {
+  color: #888;
+}
+
+.card {
+  background: white;
+  border-radius: 22px;
+  padding: 25px;
+  box-shadow: 0 10px 30px #ddd8eb66;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.level {
+  background: #e8f7ed;
+  color: #23865b;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.task {
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px 5px;
+}
+
+.dice {
+  font-size: 45px;
+  margin-bottom: 15px;
+}
+
+.task h2 {
+  color: #8064ce;
+  font-size: 17px;
+}
+
+.task p {
+  font-size: 22px;
+  font-weight: bold;
+  line-height: 1.6;
+}
+
+.hint {
+  font-size: 12px;
+  color: #999;
+}
+
+button {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.random-btn {
+  width: 100%;
+  padding: 16px;
+  background: #8064ce;
+  color: white;
+  border: none;
+  border-radius: 13px;
+  font-size: 17px;
+}
+
+.random-btn:hover {
+  background: #684bb7;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.actions button {
+  flex: 1;
+  padding: 13px 5px;
+  border-radius: 12px;
+  background: white;
+  border: 1px solid #eee;
+}
+
+.done-btn {
+  color: #23865b;
+}
+
+.actions button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.stat {
+  background: white;
+  padding: 17px 5px;
+  text-align: center;
+  border-radius: 15px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 23px;
+}
+
+.stat span {
+  font-size: 11px;
+  color: #888;
+}
+
+.panel {
+  background: white;
+  border-radius: 17px;
+  padding: 20px;
+  margin-top: 18px;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel h3 {
+  font-size: 16px;
+}
+
+.clear-btn {
+  color: #d45c65;
+  background: none;
+  border: none;
+}
+
+.history-item {
+  background: #faf9fd;
+  padding: 12px;
+  border-radius: 12px;
+  margin-top: 9px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.history-item small {
+  display: block;
+  color: #888;
+  margin-top: 5px;
+}
+
+.history-empty {
+  color: #999;
+  text-align: center;
+  padding: 20px 0;
+  font-size: 13px;
+}
+
+.status {
+  color: #999;
+  white-space: nowrap;
+}
+
+.status.done {
+  color: #23865b;
+}
+
+.add-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+input, select {
+  padding: 12px;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  min-width: 0;
+}
+
+input {
+  flex: 1;
+}
+
+.add-btn {
+  background: #eee8ff;
+  color: #684bb7;
+  border: none;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+footer {
+  text-align: center;
+  color: #aaa;
+  font-size: 11px;
+  margin-top: 25px;
+}
+
+@media(max-width:450px) {
+  .intro h1 {
+    font-size: 26px;
+  }
+
+  .task p {
+    font-size: 19px;
+  }
+
+  .stats {
+    gap: 6px;
+  }
+
+  .stat strong {
+    font-size: 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <div class="logo">🎲 RANDOM LIFE</div>
+  <div class="beta">DAILY RANDOM</div>
+</header>
+
+<section class="intro">
+  <h1>วันนี้ชีวิตจะสั่งอะไร?</h1>
+  <p>สุ่มภารกิจเล็ก ๆ เติมสีสันให้วันธรรมดา</p>
+</section>
+
+<div class="card">
+
+  <div class="card-top">
+    <span class="level" id="difficulty">รอสุ่มภารกิจ</span>
+    <span id="taskNumber">ยังไม่มีภารกิจ</span>
+  </div>
+
+  <div class="task">
+    <div class="dice" id="dice">✨</div>
+    <h2 id="taskTitle">พร้อมหรือยัง?</h2>
+    <p id="taskDesc">
+      กดปุ่มด้านล่างเพื่อสุ่มคำสั่งชีวิต
+    </p>
+    <div class="hint" id="taskHint">
+      ไม่ชอบภารกิจไหนสามารถสุ่มใหม่ได้
+    </div>
+  </div>
+
+  <button class="random-btn" id="randomBtn">
+    🎲 สุ่มคำสั่งชีวิต
+  </button>
+
+  <div class="actions">
+    <button class="done-btn" id="doneBtn" disabled>
+      ✓ ทำสำเร็จแล้ว
+    </button>
+
+    <button id="skipBtn" disabled>
+      ↻ สุ่มใหม่
+    </button>
+  </div>
+
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <strong id="totalCount">0</strong>
+    <span>สุ่มทั้งหมด</span>
+  </div>
+
+  <div class="stat">
+    <strong id="doneCount">0</strong>
+    <span>สำเร็จแล้ว</span>
+  </div>
+
+  <div class="stat">
+    <strong id="rateCount">0%</strong>
+    <span>อัตราสำเร็จ</span>
+  </div>
+</div>
+
+<section class="panel">
+
+  <div class="panel-head">
+    <h3>🕘 ประวัติภารกิจ</h3>
+    <button class="clear-btn" id="clearHistory">
+      ล้างประวัติ
+    </button>
+  </div>
+
+  <div id="history" class="history-empty">
+    ยังไม่มีประวัติภารกิจ
+  </div>
+
+</section>
+
+<section class="panel">
+
+  <h3>➕ เพิ่มคำสั่งของตัวเอง</h3>
+
+  <div class="add-row">
+    <input
+      id="customTask"
+      type="text"
+      maxlength="120"
+      placeholder="พิมพ์คำสั่งที่ต้องการ..."
+    >
+
+    <select id="customLevel">
+      <option value="ง่าย">ง่าย</option>
+      <option value="ปานกลาง">ปานกลาง</option>
+      <option value="ยาก">ยาก</option>
+    </select>
+
+    <button class="add-btn" id="addBtn">
+      เพิ่มภารกิจ
+    </button>
+  </div>
+
+</section>
+
+<footer>
+  RANDOM LIFE · YOUR DAILY RANDOMNESS
+</footer>
+
+</div>
+
+<script>
+
+// ============================
+// 1. รายการคำสั่งเริ่มต้น
+// ============================
+
+const defaultTasks = [
+  {
+    title: "ภารกิจแตงโม",
+    desc: "วันนี้ลองพูดคำว่าแตงโมให้ได้ 5 ครั้ง",
+    level: "ง่าย"
+  },
+  {
+    title: "ห้ามพูดโอเค",
+    desc: "ลองเลี่ยงคำว่าโอเคสัก 30 นาที",
+    level: "ปานกลาง"
+  },
+  {
+    title: "นักสืบ",
+    desc: "สังเกตสิ่งของรอบตัว 3 อย่างที่ไม่เคยสังเกต",
+    level: "ง่าย"
+  },
+  {
+    title: "คนใจดี",
+    desc: "ชมใครสักคนอย่างจริงใจ 1 คน",
+    level: "ง่าย"
+  },
+  {
+    title: "ภาษาเอเลียน",
+    desc: "คิดคำศัพท์ใหม่ 1 คำ พร้อมแต่งความหมาย",
+    level: "ง่าย"
+  },
+  {
+    title: "ศิลปิน",
+    desc: "วาดรูปแมวโดยไม่ยกปากกาออกจากกระดาษ",
+    level: "ปานกลาง"
+  },
+  {
+    title: "นักพยากรณ์",
+    desc: "ลองทายเรื่องเล็ก ๆ ที่จะเกิดขึ้นในอีก 10 นาที",
+    level: "ง่าย"
+  },
+  {
+    title: "พักสายตา",
+    desc: "พักจากหน้าจอ 5 นาที",
+    level: "ง่าย"
+  },
+  {
+    title: "นักแต่งเพลง",
+    desc: "แต่งเพลงสั้น ๆ เกี่ยวกับอาหารที่ชอบ",
+    level: "ง่าย"
+  },
+  {
+    title: "NPC ประจำวัน",
+    desc: "เลือกคำพูดติดปาก 1 คำ แล้วลองใช้วันนี้",
+    level: "ง่าย"
+  },
+  {
+    title: "นักสะสม",
+    desc: "หาสิ่งของที่มีสีเดียวกัน 5 ชิ้น",
+    level: "ง่าย"
+  },
+  {
+    title: "ส่งพลังบวก",
+    desc: "ส่งข้อความดี ๆ ให้เพื่อน 1 คน",
+    level: "ง่าย"
+  },
+  {
+    title: "จัดโต๊ะ",
+    desc: "จัดมุมเล็ก ๆ บนโต๊ะให้เรียบร้อย",
+    level: "ง่าย"
+  }
+];
+
+
+// ============================
+// 2. ตัวแปรระบบ
+// ============================
+
+let customTasks = JSON.parse(
+  localStorage.getItem("rl_custom") || "[]"
+);
+
+let history = JSON.parse(
+  localStorage.getItem("rl_history") || "[]"
+);
+
+let total = Number(
+  localStorage.getItem("rl_total") || 0
+);
+
+let completed = Number(
+  localStorage.getItem("rl_completed") || 0
+);
+
+let current = null;
+let lastTask = null;
+
+
+// ============================
+// 3. บันทึกข้อมูล
+// ============================
+
+function saveData() {
+
+  localStorage.setItem(
+    "rl_custom",
+    JSON.stringify(customTasks)
+  );
+
+  localStorage.setItem(
+    "rl_history",
+    JSON.stringify(history)
+  );
+
+  localStorage.setItem("rl_total", total);
+  localStorage.setItem("rl_completed", completed);
+
+}
+
+
+// ============================
+// 4. อัปเดตตัวเลข
+// ============================
+
+function updateStats() {
+
+  document.getElementById("totalCount").textContent = total;
+
+  document.getElementById("doneCount").textContent = completed;
+
+  let rate = total > 0
+    ? Math.round((completed / total) * 100)
+    : 0;
+
+  document.getElementById("rateCount").textContent = rate + "%";
+
+}
+
+
+// ============================
+// 5. แสดงประวัติ
+// ============================
+
+function renderHistory() {
+
+  const box = document.getElementById("history");
+
+  if (history.length === 0) {
+
+    box.className = "history-empty";
+    box.textContent = "ยังไม่มีประวัติภารกิจ";
+
+    return;
+  }
+
+  box.className = "";
+
+  box.innerHTML = history.slice(0, 20).map(item => `
+
+    <div class="history-item">
+
+      <div>
+        <strong>${escapeHTML(item.title)}</strong>
+        <small>${escapeHTML(item.desc)}</small>
+      </div>
+
+      <span class="status ${item.done ? "done" : ""}">
+        ${item.done ? "✓ สำเร็จ" : "ยังไม่สำเร็จ"}
+      </span>
+
+    </div>
+
+  `).join("");
+
+}
+
+
+// ป้องกันข้อความที่ผู้ใช้เพิ่มแทรก HTML
+
+function escapeHTML(text) {
+
+  return String(text).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[char]));
+
+}
+
+
+// ============================
+// 6. ระบบสุ่มคำสั่ง
+// ============================
+
+function randomTask() {
+
+  const tasks = [
+    ...defaultTasks,
+    ...customTasks
+  ];
+
+  let choices = tasks.filter(task => task !== lastTask);
+
+  if (choices.length === 0) {
+    choices = tasks;
+  }
+
+  current = choices[
+    Math.floor(Math.random() * choices.length)
+  ];
+
+  lastTask = current;
+
+  total++;
+
+  history.unshift({
+    title: current.title,
+    desc: current.desc,
+    level: current.level,
+    done: false
+  });
+
+  document.getElementById("difficulty").textContent =
+    "ระดับ" + current.level;
+
+  document.getElementById("taskNumber").textContent =
+    "ภารกิจที่ " + total;
+
+  document.getElementById("dice").textContent = "🎯";
+
+  document.getElementById("taskTitle").textContent =
+    current.title;
+
+  document.getElementById("taskDesc").textContent =
+    current.desc;
+
+  document.getElementById("taskHint").textContent =
+    "ทำได้ตามจังหวะของตัวเอง";
+
+  document.getElementById("doneBtn").disabled = false;
+  document.getElementById("skipBtn").disabled = false;
+
+  saveData();
+  updateStats();
+  renderHistory();
+
+}
+
+
+// ============================
+// 7. ทำภารกิจสำเร็จ
+// ============================
+
+function completeTask() {
+
+  if (!current) return;
+
+  const btn = document.getElementById("doneBtn");
+
+  if (btn.disabled) return;
+
+  completed++;
+
+  const item = history.find(task =>
+    task.title === current.title &&
+    task.desc === current.desc &&
+    !task.done
+  );
+
+  if (item) {
+    item.done = true;
+  }
+
+  document.getElementById("difficulty").textContent =
+    "สำเร็จแล้ว ✓";
+
+  document.getElementById("dice").textContent = "🏆";
+
+  document.getElementById("taskHint").textContent =
+    "เยี่ยมเลย! ทำภารกิจสำเร็จแล้ว";
+
+  btn.disabled = true;
+
+  saveData();
+  updateStats();
+  renderHistory();
+
+}
+
+
+// ============================
+// 8. เพิ่มคำสั่งของตัวเอง
+// ============================
+
+function addCustomTask() {
+
+  const input = document.getElementById("customTask");
+
+  const text = input.value.trim();
+
+  if (!text) {
+    alert("กรุณาพิมพ์คำสั่งก่อน");
+    return;
+  }
+
+  customTasks.push({
+    title: "ภารกิจของฉัน",
+    desc: text,
+    level: document.getElementById("customLevel").value
+  });
+
+  input.value = "";
+
+  saveData();
+
+  alert("เพิ่มภารกิจเรียบร้อยแล้ว!");
+
+}
+
+
+// ============================
+// 9. ระบบล้างประวัติทั้งหมด
+// ============================
+
+function clearHistory() {
+
+  const confirmDelete = confirm(
+    "ต้องการล้างประวัติและเริ่มต้นใหม่ใช่ไหม?"
+  );
+
+  if (!confirmDelete) return;
+
+  // ล้างประวัติ
+  history = [];
+
+  // รีเซ็ตตัวเลข
+  total = 0;
+  completed = 0;
+
+  // รีเซ็ตภารกิจปัจจุบัน
+  current = null;
+  lastTask = null;
+
+  // รีเซ็ตหน้าจอ
+  document.getElementById("difficulty").textContent =
+    "รอสุ่มภารกิจ";
+
+  document.getElementById("taskNumber").textContent =
+    "ยังไม่มีภารกิจ";
+
+  document.getElementById("dice").textContent = "✨";
+
+  document.getElementById("taskTitle").textContent =
+    "พร้อมเริ่มใหม่ไหม?";
+
+  document.getElementById("taskDesc").textContent =
+    "กดปุ่มเพื่อสุ่มคำสั่งชีวิต";
+
+  document.getElementById("taskHint").textContent =
+    "ประวัติถูกล้างเรียบร้อยแล้ว";
+
+  // ปิดปุ่ม
+  document.getElementById("doneBtn").disabled = true;
+  document.getElementById("skipBtn").disabled = true;
+
+  // บันทึกและอัปเดต
+  saveData();
+  updateStats();
+  renderHistory();
+
+  alert("ล้างประวัติเรียบร้อยแล้ว!");
+
+}
+
+
+// ============================
+// 10. เชื่อมปุ่มกับฟังก์ชัน
+// ============================
+
+document.getElementById("randomBtn")
+  .addEventListener("click", randomTask);
+
+document.getElementById("skipBtn")
+  .addEventListener("click", randomTask);
+
+document.getElementById("doneBtn")
+  .addEventListener("click", completeTask);
+
+document.getElementById("addBtn")
+  .addEventListener("click", addCustomTask);
+
+document.getElementById("clearHistory")
+  .addEventListener("click", clearHistory);
+
+
+// ============================
+// 11. เริ่มต้นเว็บไซต์
+// ============================
+
+updateStats();
+renderHistory();
+
+</script>
+
+</body>
+</html>
